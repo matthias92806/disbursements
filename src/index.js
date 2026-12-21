@@ -44,7 +44,10 @@ const layout = (body) => `
 // main page route: you will edit this line often
 // READ: one page with the form, the journal and the summary
 app.get('/', async (c) => {
-  // (5) the accounts query goes here
+    const accounts = await sql`SELECT account_id, account_name FROM accounts ORDER BY account_id`
+  const options = accounts.map(a => `
+    <option value="${a.account_id}">${a.account_id} ${a.account_name}</option>
+  `).join('')
   // (6) the journal query goes here
   // (8) the summary query goes here
   // (9) the total query goes here
