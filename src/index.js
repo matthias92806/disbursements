@@ -8,7 +8,7 @@ const layout = (body) => `
   <html>
     <head>
       <title>Cash Disbursements Journal</title>
-            <style>
+      <style>
         body {
           background-color: black;
           color: yellow;
@@ -44,11 +44,11 @@ const layout = (body) => `
 // main page route: you will edit this line often
 // READ: one page with the form, the journal and the summary
 app.get('/', async (c) => {
-    const accounts = await sql`SELECT account_id, account_name FROM accounts ORDER BY account_id`
+  const accounts = await sql`SELECT account_id, account_name FROM accounts ORDER BY account_id`
   const options = accounts.map(a => `
     <option value="${a.account_id}">${a.account_id} ${a.account_name}</option>
   `).join('')
-    const rows = await sql`SELECT d.disb_id, to_char(d.disb_date, 'YYYY-MM-DD') AS disb_date,
+  const rows = await sql`SELECT d.disb_id, to_char(d.disb_date, 'YYYY-MM-DD') AS disb_date,
                          a.account_name, d.amount
                          FROM disbursements d JOIN accounts a ON a.account_id = d.account_id
                          ORDER BY d.disb_date DESC, d.disb_id DESC`
@@ -58,7 +58,12 @@ app.get('/', async (c) => {
       <td>${r.disb_date}</td>
       <td>${r.account_name}</td>
       <td>$${r.amount}</td>
-      <!-- (7) the delete button goes here -->
+      <td>
+        <form method="post" action="/delete">
+          <input type="hidden" name="disb_id" value="${r.disb_id}" />
+          <button>delete</button>
+        </form>
+      </td>
     </tr>
   `).join('')
   // (8) the summary query goes here
@@ -67,12 +72,15 @@ app.get('/', async (c) => {
     <form method="post" action="/add">
       <input type="number" name="disb_id" min="1" placeholder="check no." required />
       <input type="date" name="disb_date" required />
-      <!-- (5) the account dropdown goes here -->
+      <select name="account_id" required>
+        <option value="">account</option>
+        ${options}
+      </select>
       <input type="number" name="amount" step="0.01" min="0.01"
              placeholder="amount" required />
       <button>add</button>
     </form>
-        <h2>Journal</h2>
+    <h2>Journal</h2>
     <table>
       <tr><th>check no.</th><th>date</th><th>account</th><th>amount</th><th></th></tr>
       ${trs}
@@ -81,8 +89,6 @@ app.get('/', async (c) => {
     <!-- (9) the Total disbursements line goes here -->
   `))
 })
-
-// (4) the journal page route replaces the app.get line above
 
 // (10) the add route goes here
 
